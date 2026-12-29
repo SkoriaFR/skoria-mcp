@@ -1,5 +1,7 @@
 # Skoria MCP
 
+[![SkoriaFR/skoria-mcp MCP server](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp/badges/score.svg)](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp) · [Fiche Glama](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp) · [Démo au registre officiel MCP](https://registry.modelcontextprotocol.io/?q=skoria)
+
 [Documentation en français](https://skoriafr.github.io/skoria-mcp/) · [Installer les plugins](PLUGINS.md) · [Exemples JSON-RPC](examples/) · [Versions](https://github.com/SkoriaFR/skoria-mcp/releases)
 
 Utilisez Claude Code, Codex ou un client MCP compatible avec le transport standard `stdio` pour préparer la revue d’un dossier [Skoria](https://www.skoria.fr/). Consultez les recettes d’une location meublée par bien ou celles d’une micro-entreprise par période. Le propriétaire décide de chaque ajout dans Skoria.
