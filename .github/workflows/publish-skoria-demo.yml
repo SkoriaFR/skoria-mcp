@@ -1,0 +1,45 @@
+name: Publish Skoria Demo 1.1.0 to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+concurrency: publish-skoria-demo-1-1-0
+
+jobs:
+  publish:
+    if: github.repository == 'SkoriaFR/skoria-mcp' && github.repository_id == '1516458664' && github.repository_owner_id == '375104130' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the release and publisher, then validate the registry entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          release=https://github.com/SkoriaFR/skoria-mcp/releases/download/v1.1.0
+          publisher=https://github.com/modelcontextprotocol/registry/releases/download/v1.8.52
+          curl --proto '=https' -fsSL --retry 2 "$release/server.json" -o release.json
+          curl --proto '=https' -fsSL --retry 2 "$release/skoria-demo.mcpb" -o skoria-demo.mcpb
+          curl --proto '=https' -fsSL --retry 2 "$publisher/mcp-publisher_linux_amd64.tar.gz" -o publisher.tar.gz
+          sha256sum -c - <<'SUMS'
+          b6b63b5c7e2f134e84a4a4046d38ddde95a0fc2628bd638026800e23705f08e4  release.json
+          5f714ceeb90acfc8ca72bca664492a6c064f5bc57fb17276b6d6d9990ccd389b  skoria-demo.mcpb
+          31c963eb024bf2d87902a201a6b7b1105e740ea48f24f06e608a3561947023e7  publisher.tar.gz
+          SUMS
+          tar -xzf publisher.tar.gz mcp-publisher
+          # A new GitHub namespace must match the OIDC repository owner's exact case.
+          jq '
+            .name = "io.github.SkoriaFR/skoria-demo"
+            | .websiteUrl = "https://www.skoria.fr/"
+            | .description = "Explorez hors ligne deux dossiers fiscaux fictifs en lecture seule (LMNP et micro-entreprise)."
+          ' release.json > server.json
+          ./mcp-publisher validate server.json
+
+      - name: Publish using GitHub OIDC
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
