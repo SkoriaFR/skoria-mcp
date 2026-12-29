@@ -1,0 +1,53 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg"><title>Connecter un client MCP à Skoria | Documentation technique</title>
+<meta name="description" content="Installation locale, jetons temporaires, outils MCP et exemples pour la location meublée et la micro-entreprise.">
+<style>
+*{box-sizing:border-box}body{background:#f8faff;color:#142341;font:17px/1.65 system-ui;margin:0}main,header,footer{max-width:890px;margin:auto;padding:24px}header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;border-bottom:1px solid #ccdcd6}header a{font-size:26px;font-weight:850;letter-spacing:-1px;text-decoration:none}a{color:#0B3D91;text-underline-offset:4px}h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.05em;line-height:1.1;margin:32px 0 18px}h2{letter-spacing:-.035em;line-height:1.2;margin-top:50px}nav{display:flex;flex-wrap:wrap;gap:20px}aside{padding:18px;background:#eaf2ff;border-left:4px solid #0B3D91}pre{background:#102344;color:#edf5ff;padding:20px;overflow:auto;border-radius:10px;line-height:1.5}code{font-size:.9em;overflow-wrap:anywhere}dt{font-weight:700;margin-top:14px}dd{margin:3px 0 14px}footer{border-top:1px solid #ccdcd6;font-size:15px}
+</style>
+<header><a href="https://www.skoria.fr/">Skoria</a> Documentation technique · MCP 1.0</header>
+<main><nav><a href="https://github.com/SkoriaFR/skoria-mcp">Dépôt GitHub ↗</a><a href="#installation">Installation</a><a href="#profils">Profils</a><a href="#outils">Outils</a><a href="#erreurs">Dépannage</a></nav>
+<h1>Connecter un assistant à un dossier Skoria</h1>
+<p>La passerelle reçoit les requêtes JSON-RPC sur l’entrée standard, interroge Skoria sur le même ordinateur et renvoie une réponse par ligne. Chaque jeton ouvre un seul dossier.</p>
+<aside>Vous devez déjà disposer du serveur local Skoria et du module <b>Assistant et MCP</b>. Le site public ne fournit pas ce service. Pour tester la passerelle seule, <a href="https://github.com/SkoriaFR/skoria-mcp/archive/refs/heads/main.zip">téléchargez et décompressez le dépôt</a>, puis lancez <code>node --test</code> à la racine du dépôt avec Node.js 22 ou 24.</aside>
+<h2 id="installation">Configurer une première session</h2>
+<ol><li>Dans <b>Mes dossiers</b>, ouvrez votre dossier source. En micro-entreprise, enregistrez au moins une période.</li>
+<li>Créez un dossier <b>Assistant et MCP</b> avec le même compte. Choisissez la source et une durée de 15 minutes, une heure ou 24 heures. Les dossiers reçus par délégation sont exclus.</li>
+<li>Cochez <b>Connecter un client MCP</b>, autorisez l’accès puis cliquez sur <b>Copier le jeton</b>. Pour le premier essai, laissez les propositions désactivées.</li>
+<li>Enregistrez le jeton dans le gestionnaire de secrets du client et injectez-le dans la variable d’environnement <code>SKORIA_MCP_TOKEN</code> du processus. Adaptez le chemin de cet exemple au fichier téléchargé.</li></ol>
+<pre>{
+  "mcpServers": {
+    "skoria": {
+      "command": "node",
+      "args": ["/chemin/absolu/skoria-mcp.mjs"]
+    }
+  }
+}</pre>
+<p>La passerelle utilise <code>127.0.0.1:3984</code>. Si votre serveur écoute sur un autre port, définissez <code>SKORIA_LOCAL_PORT</code>. Gardez Skoria ouvert et relancez le client après chaque changement de jeton.</p>
+<h2 id="profils">Deux profils de dossier</h2>
+<h3>Location meublée (LMNP)</h3>
+<p>Consultez la ventilation par bien. Pour soumettre une dépense, utilisez le numéro du bien indiqué dans la réponse. Exemple fictif pour une réparation de 132 € dans un dossier en brouillon sans TVA.</p>
+<pre>{"version":1,"home":1,"date":"2026-04-04",
+ "ref":"P-0404","category":"repair",
+ "label":"Entretien de la chaudière","cents":13200}</pre>
+<a href="https://www.skoria.fr/guides/lmnp">Consulter le guide Skoria de la location meublée</a>
+<h3>Micro-entreprise et Urssaf</h3>
+<p>Les montants sont regroupés par période. Pour proposer une recette encaissée de 250 € HT, choisissez une période ouverte et une activité autorisée par le schéma du dossier.</p>
+<pre>{"version":1,"period":"2026-01","date":"2026-01-12",
+ "ref":"V-012","category":"trade",
+ "label":"Vente de marchandises","cents":25000}</pre>
+<a href="https://www.skoria.fr/simulateurs/charges">Estimer les charges d’un indépendant avec Skoria</a>
+<h2 id="outils">Appeler les outils</h2>
+<p>Après initialisation, utilisez <code>tools/list</code> pour connaître les outils et catégories disponibles. Les trois lectures acceptent un objet vide.</p>
+<pre>{"jsonrpc":"2.0","id":2,"method":"tools/call",
+ "params":{"name":"skoria_resume","arguments":{}}}</pre>
+<dl><dt>skoria_resume</dt><dd>Version du dossier et indicateurs en centimes d’euro.</dd>
+<dt>skoria_ventilation</dt><dd>Détail par bien ou période. Reprenez la version courante dans chaque proposition.</dd>
+<dt>skoria_controles</dt><dd>Points à vérifier avant la clôture et rapprochements en attente.</dd>
+<dt>skoria_proposer</dt><dd>Avec le droit <b>Autoriser les propositions</b>, passez un des exemples adaptés à votre dossier dans <code>arguments</code>. Seul le propriétaire peut valider dans Skoria. Le client ne peut ni payer ni télétransmettre.</dd></dl>
+<aside>Votre client peut envoyer les résultats à un service externe. Vérifiez sa politique de confidentialité. Gardez le jeton hors des conversations et du dépôt. Révoquer l’accès bloque les prochains appels et écarte les suggestions en attente. Les écritures déjà validées sont conservées.</aside>
+<h2 id="erreurs">Dépannage</h2>
+<dl><dt>−32002 · Session non initialisée</dt><dd>Avec le protocole 2025-11-25, envoyez <code>initialize</code> puis <code>notifications/initialized</code> avant la première lecture.</dd>
+<dt>−32001 · Accès refusé</dt><dd>Vérifiez les droits, révoquez l’ancien accès puis créez un nouveau jeton.</dd>
+<dt>−32603 · Serveur indisponible</dt><dd>Vérifiez le port et le lancement de Skoria sur la même machine. Le délai maximal est de dix secondes.</dd>
+<dt>Proposition refusée</dt><dd>Relisez la ventilation, contrôlez les doublons et la période avant de renvoyer une écriture.</dd></dl></main>
+<footer><a href="https://www.skoria.fr/">Skoria.fr</a><a href="https://www.skoria.fr/annuaire/experts-comptables">Annuaire des experts-comptables</a></footer></html>
