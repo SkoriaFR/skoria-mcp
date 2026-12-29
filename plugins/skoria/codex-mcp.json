@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "skoria": {
+      "command": "node",
+      "args": [
+        "./skoria-mcp.mjs"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "SKORIA_MCP_DEMO",
+        "SKORIA_MCP_TOKEN",
+        "SKORIA_LOCAL_PORT",
+        "SKORIA_MCP_URL"
+      ]
+    }
+  }
+}
