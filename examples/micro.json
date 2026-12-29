@@ -1,0 +1,380 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-11-25",
+        "clientInfo": {
+          "name": "skoria-example",
+          "version": "1.0.0"
+        },
+        "capabilities": {}
+      },
+      "id": 1
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-11-25",
+        "capabilities": {
+          "tools": {}
+        },
+        "serverInfo": {
+          "name": "skoria-local",
+          "version": "1.1.0"
+        },
+        "instructions": "Interrogez un seul dossier autorisé. Toute proposition reste à valider dans Skoria et aucune télétransmission n’est possible."
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    },
+    "response": null
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/list",
+      "id": 2
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "name": "skoria_resume",
+            "description": "Consulter les indicateurs agrégés du dossier autorisé et sa version. Les montants sont en centimes d’euro.",
+            "annotations": {
+              "readOnlyHint": true,
+              "openWorldHint": false
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "skoria_controles",
+            "description": "Identifier les éléments à vérifier avant la clôture. Aucun justificatif accessible.",
+            "annotations": {
+              "readOnlyHint": true,
+              "openWorldHint": false
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "skoria_ventilation",
+            "description": "Afficher les montants par bien numéroté (LMNP) ou période (Micro) et la version courante.",
+            "annotations": {
+              "readOnlyHint": true,
+              "openWorldHint": false
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "skoria_proposer",
+            "description": "Préparer une recette HT Micro soumise à validation dans Skoria.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "openWorldHint": false
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Version reçue dans la ventilation."
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "cents": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000,
+                  "description": "Montant positif en centimes d’euro."
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "trade",
+                    "service",
+                    "liberal",
+                    "cipav"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "period": {
+                  "type": "string",
+                  "description": "Période non verrouillée de la ventilation."
+                }
+              },
+              "required": [
+                "version",
+                "date",
+                "ref",
+                "cents",
+                "category",
+                "label",
+                "period"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_resume",
+        "arguments": {}
+      },
+      "id": 3
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":2,\"metrics\":[{\"label\":\"Recettes HT saisies\",\"value\":120000},{\"label\":\"Provision estimée\",\"value\":25560},{\"label\":\"Solde estimé\",\"value\":94440}],\"proposals\":true}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_controles",
+        "arguments": {}
+      },
+      "id": 4
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":2,\"issues\":[\"2026-01 · Brouillon à relire.\"]}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_ventilation",
+        "arguments": {}
+      },
+      "id": 5
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":2,\"breakdown\":[{\"period\":\"2026-01\",\"locked\":false,\"receipts\":1,\"revenue\":120000,\"estimated\":25560}]}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_proposer",
+        "arguments": {
+          "version": 2,
+          "period": "2026-01",
+          "date": "2026-01-12",
+          "ref": "V-012",
+          "category": "trade",
+          "label": "Vente de marchandises",
+          "cents": 25000
+        }
+      },
+      "id": 6
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"pending\",\"message\":\"En attente de validation dans Skoria. Le dossier reste inchangé.\"}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_resume",
+        "arguments": {}
+      },
+      "id": 7
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":2,\"metrics\":[{\"label\":\"Recettes HT saisies\",\"value\":120000},{\"label\":\"Provision estimée\",\"value\":25560},{\"label\":\"Solde estimé\",\"value\":94440}],\"proposals\":true}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_proposer",
+        "arguments": {
+          "version": 2,
+          "period": "2026-01",
+          "date": "2026-01-12",
+          "ref": "V-012",
+          "category": "trade",
+          "label": "Vente de marchandises",
+          "cents": 25000
+        }
+      },
+      "id": 8
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "isError": true,
+        "content": [
+          {
+            "type": "text",
+            "text": "Proposition refusée. Vérifiez la version, les champs et les doublons."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_resume",
+        "arguments": {}
+      },
+      "id": 9
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":3,\"metrics\":[{\"label\":\"Recettes HT saisies\",\"value\":145000},{\"label\":\"Provision estimée\",\"value\":28660},{\"label\":\"Solde estimé\",\"value\":116340}],\"proposals\":true}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "before": "Le propriétaire a validé la proposition dans Skoria."
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "skoria_ventilation",
+        "arguments": {}
+      },
+      "id": 10
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"service\":\"urssaf\",\"unit\":\"centimes EUR\",\"version\":3,\"breakdown\":[{\"period\":\"2026-01\",\"locked\":false,\"receipts\":2,\"revenue\":145000,\"estimated\":28660}]}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "tools/list",
+      "id": 11
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "error": {
+        "code": -32001,
+        "message": "Accès expiré, révoqué ou non autorisé."
+      }
+    },
+    "before": "Le propriétaire a révoqué cet accès dans Skoria."
+  }
+]

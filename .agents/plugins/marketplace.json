@@ -1,0 +1,12 @@
+{
+  "name": "skoriafr",
+  "interface": { "displayName": "Skoria" },
+  "plugins": [
+    {
+      "name": "skoria",
+      "source": { "source": "local", "path": "./plugins/skoria" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Productivity"
+    }
+  ]
+}

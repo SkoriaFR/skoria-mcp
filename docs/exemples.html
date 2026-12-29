@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cas pratiques · Documentation Skoria MCP</title>
+<meta name="description" content="Deux sessions de test sur des dossiers fictifs montrent le passage de la lecture à la validation. Les chiffres diffèrent de la démo intégrée, qui reste en lecture seule."><link rel="canonical" href="https://skoriafr.github.io/skoria-mcp/exemples.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><script defer src="docs.js"></script>
+</head><body><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" width="34" height="34" alt="">Skoria</a><span class="tag">Documentation</span><a class="right" href="https://github.com/SkoriaFR/skoria-mcp">GitHub ↗</a><a href="https://www.skoria.fr/">Skoria.fr ↗</a></div></header>
+<div class="wrap layout"><nav aria-label="Guides"><b>Skoria MCP <small>1.1.0</small></b><a href="index.html"><small>01</small>Démarrage rapide</a><a href="installation.html"><small>02</small>Claude Code et Codex</a><a href="connexion.html"><small>03</small>Connecter un dossier</a><a href="reference.html"><small>04</small>Référence MCP</a><a href="exemples.html" aria-current="page"><small>05</small>Cas pratiques</a><a href="depannage.html"><small>06</small>Dépannage</a>
+<a class="repo" href="https://github.com/SkoriaFR/skoria-mcp/releases">Versions publiées ↗</a></nav>
+<main id="main"><div class="kicker">Guide 05 / 06 &nbsp; · &nbsp; LMNP et micro-entreprise</div>
+<h1>Suivre une proposition</h1><p class="intro">Deux sessions de test sur des dossiers fictifs montrent le passage de la lecture à la validation. Les chiffres diffèrent de la démo intégrée, qui reste en lecture seule.</p>
+<h2 id="methode">Préparer la revue</h2>
+<p>Commencez par demander « Résume les recettes, les charges et les contrôles. Signale toute donnée manquante et ne propose aucun ajout. » Comparez les numéros de version du résumé et de la ventilation. Après vérification de la pièce, demandez une seule proposition et relisez son récapitulatif en euros.</p>
+
+<h2 id="lmnp">LMNP · Entretien de la chaudière</h2>
+<p>Le bien 1 présente 17 lignes, dont cinq charges sans justificatif lié. Le propriétaire veut ajouter une dépense d’entretien du 4 avril 2026.</p>
+<div class="figures"><div>Avant<b>3 180 €</b>Version 1</div><div>En attente<b>+ 132 €</b>Sans effet immédiat</div><div>Après validation<b>3 312 €</b>Version 2</div></div>
+<p>Les montants avant et après désignent les charges hors amortissements. Les recettes restent à 13 200 €. Le nombre de lignes passe à 18.</p>
+<div class="block"><div class="bar"><span>Arguments de skoria_proposer</span><button type="button">Copier</button></div><pre><code>{
+  &quot;version&quot;: 1,
+  &quot;home&quot;: 1,
+  &quot;date&quot;: &quot;2026-04-04&quot;,
+  &quot;ref&quot;: &quot;P-0404&quot;,
+  &quot;category&quot;: &quot;repair&quot;,
+  &quot;label&quot;: &quot;Entretien de la chaudière&quot;,
+  &quot;cents&quot;: 13200
+}</code></pre></div>
+<details><summary>Comparer les ventilations des deux versions</summary><div class="block"><div class="bar"><span>Avant</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;lmnp&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 1,
+  &quot;breakdown&quot;: [
+    {
+      &quot;home&quot;: 1,
+      &quot;revenue&quot;: 1320000,
+      &quot;expenses&quot;: 318000,
+      &quot;entries&quot;: 17
+    }
+  ]
+}</code></pre></div><div class="block"><div class="bar"><span>Après validation</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;lmnp&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 2,
+  &quot;breakdown&quot;: [
+    {
+      &quot;home&quot;: 1,
+      &quot;revenue&quot;: 1320000,
+      &quot;expenses&quot;: 331200,
+      &quot;entries&quot;: 18
+    }
+  ]
+}</code></pre></div></details>
+<p><a href="https://github.com/SkoriaFR/skoria-mcp/blob/main/examples/lmnp.json">Voir les 12 échanges JSON-RPC de ce dossier ↗</a></p>
+<h2 id="micro">Micro · Vente de marchandises</h2>
+<p>La période de janvier 2026 est ouverte. Une recette de 1 200 € HT est déjà enregistrée. Le propriétaire souhaite ajouter une vente encaissée le 12 janvier.</p>
+<div class="figures"><div>Avant<b>1 200 €</b>Version 2</div><div>En attente<b>+ 250 € HT</b>Sans effet immédiat</div><div>Après validation<b>1 450 €</b>Version 3</div></div>
+<p>Les montants avant et après correspondent aux recettes HT. La période passe à deux encaissements. La valeur du champ period doit correspondre à celle du registre.</p>
+<div class="block"><div class="bar"><span>Arguments de skoria_proposer</span><button type="button">Copier</button></div><pre><code>{
+  &quot;version&quot;: 2,
+  &quot;period&quot;: &quot;2026-01&quot;,
+  &quot;date&quot;: &quot;2026-01-12&quot;,
+  &quot;ref&quot;: &quot;V-012&quot;,
+  &quot;category&quot;: &quot;trade&quot;,
+  &quot;label&quot;: &quot;Vente de marchandises&quot;,
+  &quot;cents&quot;: 25000
+}</code></pre></div>
+<details><summary>Comparer les ventilations des deux versions</summary><div class="block"><div class="bar"><span>Avant</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;urssaf&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 2,
+  &quot;breakdown&quot;: [
+    {
+      &quot;period&quot;: &quot;2026-01&quot;,
+      &quot;locked&quot;: false,
+      &quot;receipts&quot;: 1,
+      &quot;revenue&quot;: 120000,
+      &quot;estimated&quot;: 25560
+    }
+  ]
+}</code></pre></div><div class="block"><div class="bar"><span>Après validation</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;urssaf&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 3,
+  &quot;breakdown&quot;: [
+    {
+      &quot;period&quot;: &quot;2026-01&quot;,
+      &quot;locked&quot;: false,
+      &quot;receipts&quot;: 2,
+      &quot;revenue&quot;: 145000,
+      &quot;estimated&quot;: 28660
+    }
+  ]
+}</code></pre></div></details>
+<p><a href="https://github.com/SkoriaFR/skoria-mcp/blob/main/examples/micro.json">Voir les 12 échanges JSON-RPC de ce dossier ↗</a></p>
+<h2 id="decision">Valider ou écarter</h2>
+<ol><li>Dans <strong>Assistant et MCP</strong>, cliquez sur <strong>Actualiser</strong>. Vérifiez le montant, la date, la référence, la catégorie et le bien ou la période.</li><li>Pour approuver, cochez <strong>Je confirme l’ajout</strong> et cliquez sur <strong>Valider l’ajout</strong>. Sinon, utilisez <strong>Écarter</strong>. Le client ne peut effectuer aucune de ces opérations.</li><li>Relisez la ventilation. Si la version a changé entre la préparation et la décision, repartez de la nouvelle version. Un refus ou une expiration ne doit pas être interprété comme une validation.</li></ol>
+<h2 id="doublons">Reconnaître un doublon</h2>
+<p>Dans chaque fichier, la requête 6 crée une proposition. La requête 7 vérifie que la synthèse n’a pas changé. La requête 8 répète volontairement la même proposition. Le résultat ci-dessous interdit de conclure à un second ajout.</p>
+<div class="block"><div class="bar"><span>Réponse au doublon</span><button type="button">Copier</button></div><pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 8,
+  &quot;result&quot;: {
+    &quot;isError&quot;: true,
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Proposition refusée. Vérifiez la version, les champs et les doublons.&quot;
+      }
+    ]
+  }
+}</code></pre></div>
+<p>Après la décision humaine, les requêtes 9 et 10 montrent les nouvelles valeurs. Le dernier appel échoue après révocation. Pour inspecter les réponses sur votre ordinateur, suivez le <a href="https://github.com/SkoriaFR/skoria-mcp/tree/main/examples">guide de lecture hors ligne</a>.</p>
+<p>Pour aller plus loin, consultez le <a href="https://www.skoria.fr/guides/lmnp">guide de la location meublée</a> et le <a href="https://www.skoria.fr/simulateurs/charges">simulateur de charges des indépendants</a>.</p>
+
+<a class="next" href="depannage.html"><span>Guide suivant</span> Dépannage →</a>
+<footer><a href="/">Accueil développeurs</a> · <a href="https://github.com/SkoriaFR/skoria-mcp/issues">Signaler un problème</a></footer></main>
+<aside><b>Dans cette page</b><a href="#methode">Préparer la revue</a><a href="#lmnp">LMNP · Entretien de la chaudière</a><a href="#micro">Micro · Vente de marchandises</a><a href="#decision">Valider ou écarter</a><a href="#doublons">Reconnaître un doublon</a></aside></div></body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "skoriafr",
+  "owner": {
+    "name": "Skoria",
+    "email": "contact@skoria.fr"
+  },
+  "plugins": [
+    {
+      "name": "skoria",
+      "source": "./plugins/skoria",
+      "description": "Consulter un dossier Skoria en location meublée ou micro-entreprise et préparer sa revue."
+    }
+  ],
+  "description": "Extensions Skoria pour consulter les dossiers de location meublée et de micro-entreprise."
+}

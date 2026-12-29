@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dépannage · Documentation Skoria MCP</title>
+<meta name="description" content="Identifiez si le problème concerne le client, le lancement de la passerelle, les droits du dossier ou une proposition. Commencez sans données personnelles."><link rel="canonical" href="https://skoriafr.github.io/skoria-mcp/depannage.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><script defer src="docs.js"></script>
+</head><body><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" width="34" height="34" alt="">Skoria</a><span class="tag">Documentation</span><a class="right" href="https://github.com/SkoriaFR/skoria-mcp">GitHub ↗</a><a href="https://www.skoria.fr/">Skoria.fr ↗</a></div></header>
+<div class="wrap layout"><nav aria-label="Guides"><b>Skoria MCP <small>1.1.0</small></b><a href="index.html"><small>01</small>Démarrage rapide</a><a href="installation.html"><small>02</small>Claude Code et Codex</a><a href="connexion.html"><small>03</small>Connecter un dossier</a><a href="reference.html"><small>04</small>Référence MCP</a><a href="exemples.html"><small>05</small>Cas pratiques</a><a href="depannage.html" aria-current="page"><small>06</small>Dépannage</a>
+<a class="repo" href="https://github.com/SkoriaFR/skoria-mcp/releases">Versions publiées ↗</a></nav>
+<main id="main"><div class="kicker">Guide 06 / 06 &nbsp; · &nbsp; Diagnostic et versions</div>
+<h1>Diagnostiquer un problème</h1><p class="intro">Identifiez si le problème concerne le client, le lancement de la passerelle, les droits du dossier ou une proposition. Commencez sans données personnelles.</p>
+<h2 id="demarrage">Le serveur n’apparaît pas</h2>
+<ol><li>Depuis le terminal du projet, lancez <code>node --version</code> puis <code>node --test</code>. Si la démo échoue, contrôlez d’abord le chemin vers Node et les fichiers téléchargés.</li><li>Vérifiez la présence du catalogue avec <code>claude plugin marketplace list</code> ou <code>codex plugin marketplace list</code>. Si la commande est inconnue, vérifiez quel exécutable est lancé avec <code>type -a codex</code> ou <code>type -a claude</code>.</li><li>Fermez le client puis relancez-le avec un profil de démo. Ouvrez <code>/mcp</code>. Éliminez les déclarations en double du plugin et d’une ancienne configuration manuelle.</li></ol>
+<p>La commande <code>node skoria-mcp.mjs</code> seule peut sembler attendre sans rien afficher. C’est normal lorsque la configuration est valide. Le processus attend un message JSON sur son entrée standard. Essayez le <a href="index.html#essai">bloc de test complet</a>.</p>
+<h2 id="codes">Codes et messages</h2>
+<dl><dt>−32700 · Parse error</dt><dd>Envoyez un JSON valide par ligne. Les blocs indentés de la référence servent à la lecture. Sérialisez-les avec <code>JSON.stringify</code> avant l’envoi.</dd>
+<dt>−32600 · Invalid request / Request too large</dt><dd>Vérifiez la clé <code>jsonrpc</code>, la méthode et la limite de ligne. N’envoyez ni fichier ni image à la passerelle.</dd>
+<dt>−32601 / −32602</dt><dd>Méthode inconnue ou paramètres invalides. Vérifiez <code>tools/list</code>, puis le champ <code>params.name</code> et le type objet de <code>arguments</code>.</dd>
+<dt>−32002 · Server not initialized</dt><dd>Envoyez la notification <code>notifications/initialized</code> sans identifiant après la réponse à <code>initialize</code>.</dd>
+<dt>−32022 · Unsupported protocol version</dt><dd>Vérifiez la version portée par <code>_meta</code> dans chaque appel de découverte. Ne mélangez pas les deux modes d’initialisation.</dd>
+<dt>−32001 · Accès refusé</dt><dd>L’API a répondu 401 ou 403. Contrôlez l’expiration, le propriétaire, les droits du dossier et les arguments autorisés. Au besoin, révoquez l’accès et créez-en un nouveau.</dd>
+<dt>−32603 · Service indisponible</dt><dd>Contrôlez l’adresse HTTPS fournie par Skoria ou le port local. Vérifiez la connexion et le certificat sans désactiver TLS. L’appel peut aussi avoir dépassé 10 secondes ou reçu un résultat non conforme.</dd>
+<dt>result.isError · Proposition refusée</dt><dd>Un conflit HTTP 409 produit un message en clair. Contrôlez la version, les champs et les doublons. Ne décodez pas ce texte avec <code>JSON.parse</code>.</dd></dl>
+<h2 id="suggestions">La proposition n’apparaît pas</h2>
+<p>Vérifiez le droit de proposer et l’état du dossier. Les démonstrations sont en lecture seule. Une période verrouillée ou un dossier LMNP avec TVA ne permet pas cette opération. Traitez les propositions en attente avant de dépasser la limite de 20 par accès.</p>
+<div class="notice"><strong>Après une coupure</strong>, actualisez d’abord la liste des suggestions dans Skoria. Une réponse manquante ne garantit pas que l’envoi a échoué. Évitez une nouvelle soumission automatique.</div>
+<h2 id="support">Signaler une anomalie</h2>
+<p>Sur <a href="https://github.com/SkoriaFR/skoria-mcp/issues">GitHub Issues</a>, précisez les versions de Node.js, du client et du plugin, le système, les étapes sur données fictives, le code d’erreur et le résultat attendu. Retirez les informations du dossier, le jeton, les en-têtes et toutes les captures sensibles. Pour un incident confidentiel, contactez <a href="mailto:contact@skoria.fr">Skoria par e-mail</a> sans transmettre de secret.</p>
+<h2 id="versions">Versions et compatibilité</h2>
+<p>La version 1.1.0 ajoute les deux démonstrations, la connexion HTTPS, les plugins Claude Code et Codex et les informations de cache de la découverte MCP. La connexion locale de la version 1.0 reste disponible. <a href="https://github.com/SkoriaFR/skoria-mcp/releases">Consulter les versions et les fichiers téléchargeables</a>.</p>
+
+<a class="next" href="index.html"><span>Guide suivant</span> Démarrage rapide →</a>
+<footer><a href="/">Accueil développeurs</a> · <a href="https://github.com/SkoriaFR/skoria-mcp/issues">Signaler un problème</a></footer></main>
+<aside><b>Dans cette page</b><a href="#demarrage">Le serveur n’apparaît pas</a><a href="#codes">Codes et messages</a><a href="#suggestions">La proposition n’apparaît pas</a><a href="#support">Signaler une anomalie</a><a href="#versions">Versions et compatibilité</a></aside></div></body></html>

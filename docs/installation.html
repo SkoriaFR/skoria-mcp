@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code et Codex · Documentation Skoria MCP</title>
+<meta name="description" content="Le plugin Skoria réunit la passerelle MCP et une compétence de revue de dossier. Les deux clients utilisent le même code depuis le catalogue GitHub de Skoria."><link rel="canonical" href="https://skoriafr.github.io/skoria-mcp/installation.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><script defer src="docs.js"></script>
+</head><body><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" width="34" height="34" alt="">Skoria</a><span class="tag">Documentation</span><a class="right" href="https://github.com/SkoriaFR/skoria-mcp">GitHub ↗</a><a href="https://www.skoria.fr/">Skoria.fr ↗</a></div></header>
+<div class="wrap layout"><nav aria-label="Guides"><b>Skoria MCP <small>1.1.0</small></b><a href="index.html"><small>01</small>Démarrage rapide</a><a href="installation.html" aria-current="page"><small>02</small>Claude Code et Codex</a><a href="connexion.html"><small>03</small>Connecter un dossier</a><a href="reference.html"><small>04</small>Référence MCP</a><a href="exemples.html"><small>05</small>Cas pratiques</a><a href="depannage.html"><small>06</small>Dépannage</a>
+<a class="repo" href="https://github.com/SkoriaFR/skoria-mcp/releases">Versions publiées ↗</a></nav>
+<main id="main"><div class="kicker">Guide 02 / 06 &nbsp; · &nbsp; Installer les plugins</div>
+<h1>Installer les plugins</h1><p class="intro">Le plugin Skoria réunit la passerelle MCP et une compétence de revue de dossier. Les deux clients utilisent le même code depuis le catalogue GitHub de Skoria.</p>
+<p>Installez Git, Node.js 22 ou 24 et le client choisi. Dans un terminal, vérifiez d’abord que <code>claude plugin --help</code> ou <code>codex plugin --help</code> expose les commandes nécessaires. Une version trop ancienne peut ignorer les catalogues. N’ajoutez pas de configuration MCP manuelle si vous installez déjà le plugin.</p>
+<h2 id="claude">Claude Code</h2>
+<p>Dans Bash ou Zsh, enregistrez le catalogue Skoria, installez le plugin puis ouvrez une session fictive de location meublée.</p>
+<div class="block"><div class="bar"><span>shell</span><button type="button">Copier</button></div><pre><code>claude plugin marketplace add SkoriaFR/skoria-mcp
+claude plugin install skoria@skoriafr
+SKORIA_MCP_DEMO=lmnp claude</code></pre></div>
+<p>Ouvrez <code>/mcp</code> dans Claude Code. Une fois le serveur connecté, lancez la commande suivante dans la conversation.</p>
+<div class="block"><div class="bar"><span>Claude Code</span><button type="button">Copier</button></div><pre><code>/skoria:revue-skoria Quels sont les montants par logement et les points à vérifier ?</code></pre></div>
+<p>Vous devez retrouver deux logements, deux mouvements à rapprocher et une charge sans justificatif lié. L’assistant ne reçoit aucune pièce jointe. Demandez ensuite une ventilation pour distinguer les 8 400 € du premier logement des 6 000 € du second.</p>
+<h2 id="codex">Codex</h2>
+<p>Vérifiez que <code>codex plugin add --help</code> est disponible. Pour les versions qui prennent en charge cette commande, lancez la séquence suivante. Le profil Micro utilise deux mois fictifs.</p>
+<div class="block"><div class="bar"><span>shell</span><button type="button">Copier</button></div><pre><code>codex plugin marketplace add SkoriaFR/skoria-mcp
+codex plugin add skoria@skoriafr
+SKORIA_MCP_DEMO=micro codex</code></pre></div>
+<p>Dans Codex, vérifiez le serveur <code>skoria</code> avec <code>/mcp</code>, puis choisissez la compétence <code>revue-skoria</code>. Si votre version ne propose pas cette installation, utilisez la <a href="index.html#essai">session Node.js</a> pour vérifier la passerelle indépendamment du client.</p>
+<div class="block"><div class="bar"><span>Codex</span><button type="button">Copier</button></div><pre><code>Utilise revue-skoria pour comparer les deux périodes en euros. Indique le mois verrouillé et le prochain contrôle à effectuer.</code></pre></div>
+<p>Janvier affiche 2 250 € et reste verrouillé. Février affiche 2 500 € et demande une relecture. La compétence ne doit pas déduire un impayé ni proposer de correction sur la seule base de cet écart.</p>
+<h2 id="modes">Changer de dossier</h2>
+<p>Les deux profils sont disponibles dans les deux clients. Exemple pour passer de la location meublée à la micro-entreprise avec Claude Code après avoir quitté la session.</p>
+<div class="block"><div class="bar"><span>shell</span><button type="button">Copier</button></div><pre><code>SKORIA_MCP_DEMO=micro claude</code></pre></div>
+<p>Pour connecter un compte, utilisez le <a href="connexion.html#https">mode HTTPS avec accès temporaire</a>. Les variables définies dans une fenêtre de terminal ne sont pas automatiquement accessibles aux applications ouvertes depuis le bureau.</p>
+<h2 id="catalogue">Catalogue et mises à jour</h2>
+<p>Le nom <code>skoriafr</code> désigne le <a href="https://github.com/SkoriaFR/skoria-mcp/tree/main/plugins/skoria">catalogue publié par Skoria sur GitHub</a>. La présence dans ce catalogue ne vaut pas approbation d’Anthropic ou d’OpenAI. Contrôlez la source avant d’accorder un accès de dossier.</p>
+<p>Pour mettre à jour ou retirer le plugin, consultez les <a href="https://github.com/SkoriaFR/skoria-mcp/blob/main/PLUGINS.md">commandes de gestion par client</a>. Révoquez l’autorisation dans Skoria avant de désinstaller.</p>
+<p>Autres formats disponibles dans les <a href="https://github.com/SkoriaFR/skoria-mcp/releases">versions publiées</a>. Le fichier <code>skoria-demo.mcpb</code> est réservé à la démonstration sans jeton dans un hôte compatible avec MCPB. Vous pouvez sélectionner <code>lmnp</code> ou <code>micro</code> à l’installation.</p>
+
+<a class="next" href="connexion.html"><span>Guide suivant</span> Connecter un dossier →</a>
+<footer><a href="/">Accueil développeurs</a> · <a href="https://github.com/SkoriaFR/skoria-mcp/issues">Signaler un problème</a></footer></main>
+<aside><b>Dans cette page</b><a href="#claude">Claude Code</a><a href="#codex">Codex</a><a href="#modes">Changer de dossier</a><a href="#catalogue">Catalogue et mises à jour</a></aside></div></body></html>
