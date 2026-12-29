@@ -8,8 +8,8 @@
     {
       "name": "skoria",
       "source": "./plugins/skoria",
-      "description": "Consulter un dossier Skoria en location meublÃ©e ou micro-entreprise et prÃ©parer sa revue."
+      "description": "Consulter un dossier Skoria en location meublée ou micro-entreprise et préparer sa revue."
     }
   ],
-  "description": "Extensions Skoria pour consulter les dossiers de location meublÃ©e et de micro-entreprise."
+  "description": "Extensions Skoria pour consulter les dossiers de location meublée et de micro-entreprise."
 }
