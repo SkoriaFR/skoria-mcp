@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connecter un dossier · Documentation Skoria MCP</title>
+<meta name="description" content="Choisissez un seul dossier, une durée d’accès et les opérations autorisées. Pour un premier contrôle, quinze minutes en lecture seule suffisent généralement."><link rel="canonical" href="https://skoriafr.github.io/skoria-mcp/connexion.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><script defer src="docs.js"></script>
+</head><body><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" width="34" height="34" alt="">Skoria</a><span class="tag">Documentation</span><a class="right" href="https://github.com/SkoriaFR/skoria-mcp">GitHub ↗</a><a href="https://www.skoria.fr/">Skoria.fr ↗</a></div></header>
+<div class="wrap layout"><nav aria-label="Guides"><b>Skoria MCP <small>1.1.0</small></b><a href="index.html"><small>01</small>Démarrage rapide</a><a href="installation.html"><small>02</small>Claude Code et Codex</a><a href="connexion.html" aria-current="page"><small>03</small>Connecter un dossier</a><a href="reference.html"><small>04</small>Référence MCP</a><a href="exemples.html"><small>05</small>Cas pratiques</a><a href="depannage.html"><small>06</small>Dépannage</a>
+<a class="repo" href="https://github.com/SkoriaFR/skoria-mcp/releases">Versions publiées ↗</a></nav>
+<main id="main"><div class="kicker">Guide 03 / 06 &nbsp; · &nbsp; Accès et sécurité</div>
+<h1>Connecter un dossier Skoria</h1><p class="intro">Choisissez un seul dossier, une durée d’accès et les opérations autorisées. Pour un premier contrôle, quinze minutes en lecture seule suffisent généralement.</p>
+<h2 id="acces">Préparer un accès temporaire</h2>
+<ol><li>Ouvrez <strong>Mes dossiers</strong>. Choisissez votre dossier de location meublée ou de micro-entreprise. Dans le second cas, enregistrez une période pour disposer de montants à lire.</li>
+<li>Dans <strong>Assistant et MCP</strong>, sélectionnez le <strong>Dossier à consulter</strong>. Le compte doit être propriétaire des deux espaces. Un dossier reçu par délégation ne peut pas servir de source.</li>
+<li>Choisissez 15 minutes, 1 heure ou 24 heures. Cochez <strong>Connecter un client MCP</strong> et laissez <strong>Autoriser les propositions</strong> décoché pour une première lecture.</li>
+<li>Cliquez sur <strong>Autoriser l’accès</strong> puis <strong>Copier le jeton</strong>. Enregistrez-le dans le gestionnaire de secrets du client. Utilisez <strong>Masquer définitivement</strong> et effacez le presse-papiers.</li></ol>
+<h2 id="https">Utiliser l’API HTTPS</h2>
+<p>Pour un espace avec accès distant activé, reprenez l’adresse HTTPS complète fournie par Skoria. Le client lance la passerelle en <code>stdio</code> et celle-ci transmet les appels d’outils à l’API Skoria. Le champ URL d’un client qui attend un serveur MCP HTTP natif ne convient pas à ce raccordement.</p>
+<div class="notice"><strong>Vous n’avez pas encore d’adresse de connexion ?</strong> Vérifiez la disponibilité de l’accès dans votre espace ou contactez <a href="mailto:contact@skoria.fr">contact@skoria.fr</a> sans transmettre de jeton. Le site vitrine et l’adresse de cette documentation ne servent pas d’API. Vous pouvez <a href="index.html#essai">tester la démo</a> entre-temps.</div>
+<p>Privilégiez une injection de secrets limitée au processus MCP. Si vous utilisez le plugin dans un projet de confiance, voici une alternative ponctuelle en Bash. Remplacez <code>claude</code> par <code>codex</code> pour Codex. Les processus enfants du client peuvent hériter des variables, y compris ses autres outils.</p>
+<div class="block"><div class="bar"><span>Bash · saisie masquée du jeton</span><button type="button">Copier</button></div><pre><code>(
+  unset SKORIA_MCP_DEMO SKORIA_LOCAL_PORT
+  read -r -p &#x27;URL HTTPS fournie par Skoria &gt; &#x27; SKORIA_MCP_URL || exit 1
+  [ -n &quot;$SKORIA_MCP_URL&quot; ] || exit 1
+  read -rs -p &#x27;Jeton temporaire &gt; &#x27; SKORIA_MCP_TOKEN || exit 1
+  printf &#x27;\n&#x27;
+  export SKORIA_MCP_URL SKORIA_MCP_TOKEN
+  claude
+)</code></pre></div>
+<p>Utilisez <code>/mcp</code> puis demandez une synthèse. Vérifiez que le service correspond à votre dossier, que les montants sont cohérents et que <code>proposals</code> vaut <code>false</code>. Une initialisation réussie ne prouve pas que le jeton est valide. Il est vérifié à chaque découverte des outils et à chaque appel.</p>
+<h2 id="variables">Variables et modes incompatibles</h2>
+<dl><dt>SKORIA_MCP_URL</dt><dd>Adresse HTTPS de l’API pour l’accès distant, sans identifiant, port explicite, paramètre ou fragment. Hôtes acceptés par cette version : <code>skoria.fr</code> et ses sous-domaines <code>www</code>, <code>app</code>, <code>api</code> et <code>mcp</code>. Le chemin se termine par <code>mcp</code> ou <code>local-mcp</code>, avec les préfixes facultatifs <code>api/</code> et <code>v1/</code>. Cette liste de validation ne donne aucune indication sur les routes activées.</dd>
+<dt>SKORIA_MCP_TOKEN</dt><dd>Jeton temporaire fourni pour ce dossier. Nécessaire pour les connexions HTTPS et locales. Ne jamais l’inclure dans l’URL, une conversation, une capture d’écran, un ticket ou un fichier partagé.</dd>
+<dt>SKORIA_LOCAL_PORT</dt><dd>Uniquement pour une installation locale avec le service Skoria ouvert. Sans URL distante, la passerelle contacte <code>127.0.0.1:3984</code> par défaut. Port personnalisé de 1024 à 65535. Retirez cette variable en HTTPS.</dd>
+<dt>SKORIA_MCP_DEMO</dt><dd><code>lmnp</code> ou <code>micro</code>. Retirez le jeton et l’URL pour ce mode. La passerelle ne bascule jamais sur un dossier fictif en cas d’échec de connexion.</dd></dl>
+<h2 id="donnees">Ce que reçoit l’assistant</h2>
+<p>Les lectures exposent les montants agrégés, l’état du dossier, des numéros de biens ou des périodes et des points de contrôle. Elles excluent les noms, coordonnées, libellés des écritures et justificatifs. Les montants restent sensibles. Les suggestions comportent un libellé et une référence que vous fournissez vous-même. Évitez toute donnée personnelle superflue.</p>
+<p>Le client peut conserver des résultats ou les transmettre à son fournisseur. Vérifiez sa politique de traitement avant de connecter le dossier. La passerelle n’accorde aucun outil de paiement, de télétransmission ou de validation comptable.</p>
+<h2 id="revoquer">Révoquer ou renouveler</h2>
+<p>Dans <strong>Assistant et MCP</strong>, cliquez sur <strong>Révoquer</strong>. Les appels suivants sont refusés et les propositions encore en attente sont écartées. Les ajouts déjà validés restent dans le dossier. L’expiration empêche aussi de valider une proposition. Ni l’expiration ni la révocation n’effacent les copies déjà conservées par votre client.</p>
+<p>Pour remplacer un jeton perdu ou exposé, révoquez l’accès, créez-en un nouveau et relancez le client. Un même espace accepte jusqu’à 20 accès actifs, avec un seul accès actif par source.</p>
+
+<a class="next" href="reference.html"><span>Guide suivant</span> Référence MCP →</a>
+<footer><a href="/">Accueil développeurs</a> · <a href="https://github.com/SkoriaFR/skoria-mcp/issues">Signaler un problème</a></footer></main>
+<aside><b>Dans cette page</b><a href="#acces">Préparer un accès temporaire</a><a href="#https">Utiliser l’API HTTPS</a><a href="#variables">Variables et modes incompatibles</a><a href="#donnees">Ce que reçoit l’assistant</a><a href="#revoquer">Révoquer ou renouveler</a></aside></div></body></html>

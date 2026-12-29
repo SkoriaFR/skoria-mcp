@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Référence MCP · Documentation Skoria MCP</title>
+<meta name="description" content="Trois outils consultent un dossier. Un quatrième prépare une proposition lorsque l’accès et l’état du dossier le permettent. Les montants sont des entiers en centimes d’euro."><link rel="canonical" href="https://skoriafr.github.io/skoria-mcp/reference.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><script defer src="docs.js"></script>
+</head><body><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" width="34" height="34" alt="">Skoria</a><span class="tag">Documentation</span><a class="right" href="https://github.com/SkoriaFR/skoria-mcp">GitHub ↗</a><a href="https://www.skoria.fr/">Skoria.fr ↗</a></div></header>
+<div class="wrap layout"><nav aria-label="Guides"><b>Skoria MCP <small>1.1.0</small></b><a href="index.html"><small>01</small>Démarrage rapide</a><a href="installation.html"><small>02</small>Claude Code et Codex</a><a href="connexion.html"><small>03</small>Connecter un dossier</a><a href="reference.html" aria-current="page"><small>04</small>Référence MCP</a><a href="exemples.html"><small>05</small>Cas pratiques</a><a href="depannage.html"><small>06</small>Dépannage</a>
+<a class="repo" href="https://github.com/SkoriaFR/skoria-mcp/releases">Versions publiées ↗</a></nav>
+<main id="main"><div class="kicker">Guide 04 / 06 &nbsp; · &nbsp; Les quatre outils</div>
+<h1>Référence des outils MCP</h1><p class="intro">Trois outils consultent un dossier. Un quatrième prépare une proposition lorsque l’accès et l’état du dossier le permettent. Les montants sont des entiers en centimes d’euro.</p>
+<h2 id="session">Ouvrir une session</h2>
+<p>Écrivez un objet JSON-RPC 2.0 par ligne sur l’entrée standard, en UTF-8. Terminez aussi le dernier message par un saut de ligne. Attendez la réponse à <code>initialize</code> avant la notification, puis demandez <code>tools/list</code>. Le schéma rendu correspond au dossier et à ses droits actuels.</p>
+<div class="block"><div class="bar"><span>JSON-RPC · messages sortants</span><button type="button">Copier</button></div><pre><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;initialize&quot;,&quot;params&quot;:{&quot;protocolVersion&quot;:&quot;2025-11-25&quot;,&quot;capabilities&quot;:{},&quot;clientInfo&quot;:{&quot;name&quot;:&quot;lecture-skoria&quot;,&quot;version&quot;:&quot;1.0&quot;}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;method&quot;:&quot;notifications/initialized&quot;}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/list&quot;}</code></pre></div>
+<p>La négociation par <code>initialize</code> accepte les versions 2025-11-25, 2025-06-18, 2025-03-26 et 2024-11-05. Si une autre version est proposée, vérifiez la version renvoyée avant de continuer. La passerelle prend également en charge <code>server/discover</code> avec <code>params._meta["io.modelcontextprotocol/protocolVersion"]</code> à <code>2026-07-28</code> sur chaque requête de ce mode.</p>
+<h2 id="lecture">Lire les résultats</h2>
+<p>Les trois lectures acceptent <code>{}</code>. Le champ <code>service</code> vaut <code>lmnp</code> ou <code>urssaf</code>. Comparez <code>version</code> avant de croiser les résultats. Le champ <code>unit</code> vaut <code>centimes EUR</code>. En démonstration, <code>demo</code> vaut <code>true</code>.</p>
+<div class="block"><div class="bar"><span>JavaScript</span><button type="button">Copier</button></div><pre><code>function lire(reponse) {
+  if (reponse.error) throw new Error(reponse.error.message)
+  const resultat = reponse.result
+  const texte = resultat.content[0].text
+  if (resultat.isError) throw new Error(texte)
+  return JSON.parse(texte)
+}</code></pre></div>
+<h2 id="resume">skoria_resume</h2>
+<p>Récupérez les indicateurs dans <code>metrics</code>, une liste de couples <code>label</code> et <code>value</code>. Le booléen <code>proposals</code> indique si vous pouvez soumettre une suggestion. En location meublée, vérifiez aussi <code>year</code>, <code>regime</code> et <code>review</code>.</p>
+<div class="block"><div class="bar"><span>Requête</span><button type="button">Copier</button></div><pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 3,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;skoria_resume&quot;,
+    &quot;arguments&quot;: {}
+  }
+}</code></pre></div><div class="block"><div class="bar"><span>Réponse Micro décodée</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;urssaf&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 2,
+  &quot;metrics&quot;: [
+    {
+      &quot;label&quot;: &quot;Recettes HT saisies&quot;,
+      &quot;value&quot;: 120000
+    },
+    {
+      &quot;label&quot;: &quot;Provision estimée&quot;,
+      &quot;value&quot;: 25560
+    },
+    {
+      &quot;label&quot;: &quot;Solde estimé&quot;,
+      &quot;value&quot;: 94440
+    }
+  ],
+  &quot;proposals&quot;: true
+}</code></pre></div>
+<h2 id="ventilation">skoria_ventilation</h2>
+<p><code>breakdown</code> décrit chaque bien LMNP par son numéro <code>home</code>, ses recettes <code>revenue</code>, ses charges <code>expenses</code> et son nombre de lignes <code>entries</code>. Pour une micro-entreprise, <code>period</code> identifie la période, <code>receipts</code> compte les recettes et <code>estimated</code> donne la provision estimée. Une période avec <code>locked: true</code> ne peut pas recevoir d’ajout.</p>
+<div class="block"><div class="bar"><span>Requête</span><button type="button">Copier</button></div><pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;skoria_ventilation&quot;,
+    &quot;arguments&quot;: {}
+  },
+  &quot;id&quot;: 5
+}</code></pre></div><div class="block"><div class="bar"><span>Réponse Micro décodée</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;urssaf&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 2,
+  &quot;breakdown&quot;: [
+    {
+      &quot;period&quot;: &quot;2026-01&quot;,
+      &quot;locked&quot;: false,
+      &quot;receipts&quot;: 1,
+      &quot;revenue&quot;: 120000,
+      &quot;estimated&quot;: 25560
+    }
+  ]
+}</code></pre></div>
+<h2 id="controles">skoria_controles</h2>
+<p>Présentez les messages de <code>issues</code> séparément. Si des anomalies bloquantes vident les indicateurs LMNP, ne les interprétez pas comme des montants nuls. Une liste de contrôles vide ne certifie pas la conformité du dossier.</p>
+<div class="block"><div class="bar"><span>Requête</span><button type="button">Copier</button></div><pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;skoria_controles&quot;,
+    &quot;arguments&quot;: {}
+  },
+  &quot;id&quot;: 4
+}</code></pre></div><div class="block"><div class="bar"><span>Réponse LMNP décodée</span><button type="button">Copier</button></div><pre><code>{
+  &quot;service&quot;: &quot;lmnp&quot;,
+  &quot;unit&quot;: &quot;centimes EUR&quot;,
+  &quot;version&quot;: 1,
+  &quot;issues&quot;: [
+    &quot;Charges sans justificatif lié · 5&quot;,
+    &quot;Compléter le SIREN avant tout dépôt.&quot;,
+    &quot;Avertissements dans la fiche fiscale · 1&quot;
+  ]
+}</code></pre></div>
+<h2 id="proposer">skoria_proposer</h2>
+<p>Vérifiez que l’outil figure dans <code>tools/list</code>. En LMNP, le dossier doit notamment être en brouillon sans TVA, sans erreur bloquante et sans dépôt en cours. En Micro, sélectionnez une période ouverte. Dans les deux cas, activez explicitement les propositions. L’outil est absent des démonstrations.</p>
+<div class="block"><div class="bar"><span>Requête LMNP fictive</span><button type="button">Copier</button></div><pre><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;skoria_proposer&quot;,
+    &quot;arguments&quot;: {
+      &quot;version&quot;: 1,
+      &quot;home&quot;: 1,
+      &quot;date&quot;: &quot;2026-04-04&quot;,
+      &quot;ref&quot;: &quot;P-0404&quot;,
+      &quot;category&quot;: &quot;repair&quot;,
+      &quot;label&quot;: &quot;Entretien de la chaudière&quot;,
+      &quot;cents&quot;: 13200
+    }
+  },
+  &quot;id&quot;: 6
+}</code></pre></div>
+<dl><dt>version</dt><dd>Entier positif relevé dans la dernière ventilation. En cas de changement, relisez le dossier et préparez une nouvelle proposition.</dd>
+<dt>home ou period</dt><dd>Un seul de ces champs. Numéro entier de bien à partir de 1 en LMNP ou identifiant exact d’une période ouverte en Micro.</dd>
+<dt>cents et date</dt><dd>Entier de 1 à 1 000 000 000 centimes et date valide au format AAAA-MM-JJ. En Micro, indiquez le montant encaissé HT dans la période choisie.</dd>
+<dt>ref et label</dt><dd>Référence de 1 à 40 caractères, libellé de 1 à 100. Commencez par une lettre ou un chiffre. Lettres, chiffres, espaces, points, barres obliques, tirets et tirets bas sont acceptés. Le libellé admet aussi apostrophes, virgules, parenthèses et deux-points.</dd>
+<dt>category</dt><dd>Reprenez une valeur de <code>inputSchema.properties.category.enum</code> pour ce dossier. Les sept champs sont obligatoires. Aucun champ supplémentaire n’est accepté.</dd></dl>
+<details><summary>Catégories LMNP et Micro</summary><p>LMNP : <code>rent</code> loyers, <code>other</code> autres recettes, <code>repair</code> entretien, <code>tax</code> taxe foncière, <code>fees</code> gestion, <code>condo</code> copropriété, <code>insurance</code> assurance, <code>interest</code> intérêts, <code>misc</code> autres charges, <code>social</code> cotisations personnelles déductibles.</p><p>Micro : <code>trade</code> vente, <code>service</code> services BIC, <code>liberal</code> BNC hors Cipav, <code>cipav</code> BNC Cipav.</p></details>
+<div class="block"><div class="bar"><span>Réponse décodée</span><button type="button">Copier</button></div><pre><code>{
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;message&quot;: &quot;En attente de validation dans Skoria. Le dossier reste inchangé.&quot;
+}</code></pre></div>
+<p>Le statut <code>pending</code> confirme la réception. Seul le propriétaire peut modifier le dossier en validant dans Skoria. Consultez les <a href="exemples.html">exemples avant et après validation</a>.</p>
+<h2 id="transport">Contrat de la passerelle HTTPS</h2>
+<p>La passerelle gère la négociation MCP. Pour une liste ou un appel d’outil, elle envoie un <code>POST</code> JSON à l’adresse configurée avec <code>Authorization: Bearer</code> suivi du jeton et <code>Origin</code> égal à l’origine de destination. Le corps ci-dessous correspond à l’appel de synthèse sans enveloppe JSON-RPC.</p>
+<div class="block"><div class="bar"><span>Corps HTTPS</span><button type="button">Copier</button></div><pre><code>{
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;name&quot;: &quot;skoria_resume&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div>
+<p>L’API doit renvoyer un objet <code>tools</code> ou <code>content</code> avec le statut 200. La passerelle rétablit l’identifiant JSON-RPC côté client. Elle vérifie le certificat TLS, ignore les redirections et interrompt chaque appel après 10 secondes. Les limites sont de 65 536 unités UTF-16 par ligne entrante et de 1 000 000 pour le corps de réponse. Voir le <a href="depannage.html#codes">tableau des erreurs</a>.</p>
+
+<a class="next" href="exemples.html"><span>Guide suivant</span> Cas pratiques →</a>
+<footer><a href="/">Accueil développeurs</a> · <a href="https://github.com/SkoriaFR/skoria-mcp/issues">Signaler un problème</a></footer></main>
+<aside><b>Dans cette page</b><a href="#session">Ouvrir une session</a><a href="#lecture">Lire les résultats</a><a href="#resume">skoria_resume</a><a href="#ventilation">skoria_ventilation</a><a href="#controles">skoria_controles</a><a href="#proposer">skoria_proposer</a><a href="#transport">Contrat de la passerelle HTTPS</a></aside></div></body></html>
