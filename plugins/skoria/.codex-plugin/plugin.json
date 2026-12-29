@@ -1,0 +1,36 @@
+{
+  "name": "skoria",
+  "version": "1.1.0",
+  "description": "Consulter un dossier Skoria en location meublée ou micro-entreprise et préparer sa revue avec les outils MCP.",
+  "author": {
+    "name": "Skoria",
+    "email": "contact@skoria.fr"
+  },
+  "homepage": "https://skoriafr.github.io/skoria-mcp/",
+  "repository": "https://github.com/SkoriaFR/skoria-mcp",
+  "keywords": [
+    "mcp",
+    "comptabilite",
+    "lmnp",
+    "micro-entreprise"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./codex-mcp.json",
+  "interface": {
+    "displayName": "Skoria",
+    "shortDescription": "Préparer la revue de votre dossier LMNP ou micro.",
+    "longDescription": "Consultez vos indicateurs, détaillez les montants par bien ou période et identifiez les points à vérifier. Un dossier Skoria exige le module Assistant et MCP et un accès temporaire. La démonstration utilise des données fictives.",
+    "developerName": "Skoria",
+    "category": "Productivity",
+    "websiteURL": "https://www.skoria.fr/",
+    "supportURL": "https://github.com/SkoriaFR/skoria-mcp/issues",
+    "brandColor": "#0B3D91",
+    "defaultPrompt": [
+      "Quels points vérifier avant la clôture de mon dossier Skoria ?",
+      "Résume mon dossier Skoria en lecture seule et détaille les montants par bien ou par période."
+    ],
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
+  },
+  "license": "MIT"
+}
