@@ -1,0 +1,38 @@
+{
+  "name": "skoria",
+  "version": "1.1.0",
+  "description": "Consulter un dossier Skoria en location meublée ou micro-entreprise et préparer sa revue avec les outils MCP.",
+  "author": {
+    "name": "Skoria",
+    "email": "contact@skoria.fr"
+  },
+  "homepage": "https://skoriafr.github.io/skoria-mcp/",
+  "repository": "https://github.com/SkoriaFR/skoria-mcp",
+  "keywords": [
+    "mcp",
+    "comptabilite",
+    "lmnp",
+    "micro-entreprise"
+  ],
+  "mcpServers": {
+    "skoria": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/skoria-mcp.mjs"
+      ]
+    }
+  },
+  "icon": "./assets/icon.png",
+  "network": {
+    "hosts": [
+      "127.0.0.1",
+      "app.skoria.fr",
+      "api.skoria.fr",
+      "mcp.skoria.fr",
+      "www.skoria.fr",
+      "skoria.fr"
+    ]
+  },
+  "license": "MIT"
+}
