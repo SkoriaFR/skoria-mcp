@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.3",
+  "name": "skoria-demo",
+  "display_name": "Skoria · Démo en lecture seule",
+  "version": "1.1.0",
+  "description": "Explorez deux dossiers fictifs de location meublée et de micro-entreprise en lecture seule.",
+  "long_description": "Choisissez lmnp ou micro dans les réglages. Demandez une synthèse, un détail par bien ou période, ou la liste des points à vérifier. Cette démo ne se connecte à aucun dossier réel et ne nécessite ni compte ni jeton.",
+  "author": {
+    "name": "Skoria",
+    "email": "contact@skoria.fr",
+    "url": "https://www.skoria.fr/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SkoriaFR/skoria-mcp.git"
+  },
+  "homepage": "https://skoriafr.github.io/",
+  "documentation": "https://skoriafr.github.io/skoria-mcp/",
+  "support": "https://github.com/SkoriaFR/skoria-mcp/issues",
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "demo.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/demo.mjs"],
+      "env": {
+        "SKORIA_MCP_DEMO": "${user_config.dossier}"
+      }
+    }
+  },
+  "user_config": {
+    "dossier": {
+      "type": "string",
+      "title": "Dossier fictif",
+      "description": "Saisissez lmnp pour la location meublée ou micro pour la micro-entreprise.",
+      "required": true,
+      "default": "lmnp"
+    }
+  },
+  "tools": [
+    {"name": "skoria_resume", "description": "Obtenir les montants du dossier fictif."},
+    {"name": "skoria_ventilation", "description": "Consulter le détail par bien ou par période."},
+    {"name": "skoria_controles", "description": "Lister les points à vérifier."}
+  ]
+}
