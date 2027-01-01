@@ -4,6 +4,8 @@
 [![AllMCPs Verified](https://allmcps.com/api/badge/skoria-d-mo-en-lecture-seule)](https://allmcps.com/mcp/skoria-d-mo-en-lecture-seule?verify=331eb9d8-8960-464e-9e75-0e5f5d5f59e7)
 
 [![SkoriaFR/skoria-mcp MCP server](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp/badges/score.svg)](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp) · [Fiche Glama](https://glama.ai/mcp/servers/SkoriaFR/skoria-mcp) · [Démo au registre officiel MCP](https://registry.modelcontextprotocol.io/?q=skoria)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-skoriafr-skoria-mcp-8a8f8681/badge.svg)](https://www.tensorblock.co/mcp/servers/github-skoriafr-skoria-mcp-8a8f8681)
+
 
 [Découvrir Skoria MCP](https://www.skoria.fr/mcp) · [ToolIndex](https://toolindex.org/) · [Documentation en français](https://skoriafr.github.io/skoria-mcp/) · [Installer les plugins](PLUGINS.md) · [Exemples JSON-RPC](examples/) · [Versions](https://github.com/SkoriaFR/skoria-mcp/releases)
 
